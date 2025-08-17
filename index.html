@@ -392,6 +392,7 @@
 
                 <div style="margin-top: 30px;">
                     <button onclick="generateAnalysis()" id="generateBtn" disabled>Analyze Tournament</button>
+                    <button onclick="clearTournament()" style="background: #ff6b6b; margin-left: 10px;">Clear All Data</button>
                 </div>
             </div>
 
@@ -431,6 +432,79 @@
         var tentativeMatches = [];
         var playerPreferences = {};
 
+        // Auto-save function
+        function saveToStorage() {
+            var tournamentData = {
+                players: players,
+                courts: courts,
+                matches: matches,
+                playerStats: playerStats,
+                finalsMatches: finalsMatches,
+                tentativeMatches: tentativeMatches,
+                playerPreferences: playerPreferences,
+                timestamp: new Date().toISOString()
+            };
+            localStorage.setItem('pickleballTournament', JSON.stringify(tournamentData));
+        }
+
+        // Load from storage
+        function loadFromStorage() {
+            var saved = localStorage.getItem('pickleballTournament');
+            if (saved) {
+                try {
+                    var data = JSON.parse(saved);
+                    players = data.players || [];
+                    courts = data.courts || [];
+                    matches = data.matches || [];
+                    playerStats = data.playerStats || {};
+                    finalsMatches = data.finalsMatches || [];
+                    tentativeMatches = data.tentativeMatches || [];
+                    playerPreferences = data.playerPreferences || {};
+                    
+                    // Restore UI state
+                    updatePlayerList();
+                    updateCourtList();
+                    checkGenerateButton();
+                    
+                    // Enable appropriate tabs based on data
+                    if (tentativeMatches.length > 0) {
+                        document.getElementById('analysisTab').classList.remove('disabled');
+                    }
+                    if (matches.length > 0) {
+                        document.getElementById('matchesTab').classList.remove('disabled');
+                        displayMatches();
+                    }
+                    if (Object.keys(playerStats).some(function(p) { return playerStats[p].gamesPlayed > 0; })) {
+                        document.getElementById('leaderboardTab').classList.remove('disabled');
+                        updateLeaderboard();
+                    }
+                    if (finalsMatches.length > 0) {
+                        document.getElementById('finalsTab').classList.remove('disabled');
+                    }
+                    
+                    // Show recovery message
+                    if (data.timestamp) {
+                        var time = new Date(data.timestamp);
+                        console.log('Tournament data restored from ' + time.toLocaleString());
+                    }
+                    
+                    return true;
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        // Clear all data
+        function clearTournament() {
+            if (confirm('Are you sure you want to clear all tournament data? This cannot be undone!')) {
+                localStorage.removeItem('pickleballTournament');
+                location.reload();
+            }
+        }
+
         function addPlayer() {
             var input = document.getElementById('playerName');
             var name = input.value.trim();
@@ -442,6 +516,7 @@
                 input.value = '';
                 updatePlayerList();
                 checkGenerateButton();
+                saveToStorage(); // Auto-save
             }
         }
 
@@ -452,6 +527,7 @@
             players.splice(index, 1);
             updatePlayerList();
             checkGenerateButton();
+            saveToStorage(); // Auto-save
         }
 
         function updatePlayerList() {
@@ -474,6 +550,7 @@
                 durationInput.value = '';
                 updateCourtList();
                 checkGenerateButton();
+                saveToStorage(); // Auto-save
             }
         }
 
@@ -481,6 +558,7 @@
             courts.splice(index, 1);
             updateCourtList();
             checkGenerateButton();
+            saveToStorage(); // Auto-save
         }
 
         function updateCourtList() {
@@ -521,6 +599,8 @@
             
             document.getElementById('analysisTab').classList.remove('disabled');
             switchTab('analysis');
+            
+            saveToStorage(); // Auto-save
         }
 
         function displayAnalysis(gameDuration, matchesPerRound, totalRounds, finalsTime) {
@@ -603,6 +683,7 @@
             var select = document.getElementById('pref-' + player);
             playerPreferences[player] = select.value;
             checkBalance();
+            saveToStorage(); // Auto-save
         }
 
         function checkBalance() {
@@ -657,6 +738,8 @@
             
             document.getElementById('matchesTab').classList.remove('disabled');
             switchTab('matches');
+            
+            saveToStorage(); // Auto-save
         }
 
         function generateAdjustedMatches() {
@@ -1042,6 +1125,8 @@
 
             displayMatches();
             updateLeaderboard();
+            
+            saveToStorage(); // Auto-save
 
             var allComplete = matches.every(function(m) { return m.completed; });
             if (allComplete) {
@@ -1151,6 +1236,8 @@
             result.innerHTML = '<div style="background: gold; color: #2c3e50; padding: 20px; border-radius: 10px; margin-top: 20px;">' +
                              '<h1>🏆 CHAMPIONS 🏆</h1><h2>' + winners.join(' & ') + '</h2>' +
                              '<p>Final Score: ' + score1 + ' - ' + score2 + '</p></div>';
+            
+            saveToStorage(); // Auto-save
         }
 
         function switchTab(tabName) {
@@ -1185,6 +1272,26 @@
             if (e.key === 'Enter') {
                 addPlayer();
             }
+        });
+
+        // Load saved data when page loads
+        window.addEventListener('load', function() {
+            var hasData = loadFromStorage();
+            if (hasData) {
+                // Show a small notification
+                var notification = document.createElement('div');
+                notification.style.cssText = 'position: fixed; top: 20px; right: 20px; background: #27ae60; color: white; padding: 15px; border-radius: 10px; z-index: 1000; animation: fadeIn 0.5s;';
+                notification.innerHTML = '✓ Tournament data restored successfully!';
+                document.body.appendChild(notification);
+                setTimeout(function() {
+                    notification.remove();
+                }, 3000);
+            }
+        });
+
+        // Save before page unload
+        window.addEventListener('beforeunload', function() {
+            saveToStorage();
         });
     </script>
 </body>
