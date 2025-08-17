@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pickleball Round Robin 🏓</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4aa;
+            --secondary: #ff6b6b;
+            --accent: #4ecdc4;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --warning: #f39c12;
+            --success: #27ae60;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--dark);
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            min-width: 100px;
+            position: relative;
+        }
+
+        .tab:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .tab.active {
+            background: var(--primary);
+        }
+
+        .tab.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .content {
+            padding: 20px;
+            min-height: 400px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0,212,170,0.1);
+        }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .player-list, .court-list {
+            margin-top: 20px;
+        }
+
+        .player-item, .court-item {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-20px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .remove-btn {
+            background: var(--secondary);
+            padding: 5px 15px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+
+        .match-card {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .court-badge {
+            background: var(--accent);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .teams {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .team {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .vs {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--secondary);
+        }
+
+        .score-input {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 15px;
+        }
+
+        .score-input input {
+            width: 80px;
+            text-align: center;
+        }
+
+        .sitting-out {
+            background: var(--warning);
+            color: white;
+            padding: 10px;
+            border-radius: 10px;
+            margin-top: 10px;
+        }
+
+        .leaderboard {
+            background: var(--light);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+
+        .leaderboard-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .rank {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-right: 15px;
+        }
+
+        .trophy {
+            font-size: 1.5em;
+        }
+
+        .suggestion-box {
+            background: linear-gradient(135deg, #e0f7fa, #b2ebf2);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .finals-section {
+            background: linear-gradient(135deg, #ffd89b, #19547b);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .finals-match {
+            background: rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+
+        .error {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #c62828;
+        }
+
+        .success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border-left: 4px solid #2e7d32;
+        }
+
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+            
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+            
+            .tab {
+                font-size: 0.9em;
+                padding: 12px 15px;
+            }
+            
+            .teams {
+                flex-direction: column;
+            }
+            
+            .team {
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏓 Pickleball Round Robin 🏓</h1>
+            <p>Organize your tournament with style!</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('setup')">Setup</button>
+            <button class="tab disabled" onclick="switchTab('analysis')" id="analysisTab">Analysis</button>
+            <button class="tab disabled" onclick="switchTab('matches')" id="matchesTab">Matches</button>
+            <button class="tab disabled" onclick="switchTab('leaderboard')" id="leaderboardTab">Leaderboard</button>
+            <button class="tab disabled" onclick="switchTab('finals')" id="finalsTab">Finals</button>
+        </div>
+
+        <div class="content">
+            <!-- Setup Section -->
+            <div id="setup" class="section active">
+                <h2>Tournament Setup</h2>
+                
+                <div class="form-group">
+                    <label>Player Name:</label>
+                    <input type="text" id="playerName" placeholder="Enter player name">
+                    <button onclick="addPlayer()" style="margin-top: 10px;">Add Player</button>
+                </div>
+
+                <div class="player-list" id="playerList"></div>
+
+                <hr style="margin: 30px 0; border: 1px solid #e0e0e0;">
+
+                <h3>Court Setup</h3>
+                <div class="form-group">
+                    <label>Court Name:</label>
+                    <input type="text" id="courtName" placeholder="e.g., Court 1">
+                </div>
+                <div class="form-group">
+                    <label>Duration (minutes):</label>
+                    <input type="number" id="courtDuration" placeholder="e.g., 60" min="30">
+                </div>
+                <button onclick="addCourt()">Add Court</button>
+
+                <div class="court-list" id="courtList"></div>
+
+                <div style="margin-top: 30px;">
+                    <button onclick="generateAnalysis()" id="generateBtn" disabled>Analyze Tournament</button>
+                </div>
+            </div>
+
+            <!-- Analysis Section -->
+            <div id="analysis" class="section">
+                <h2>Pre-Schedule Analysis</h2>
+                <div id="analysisContent"></div>
+            </div>
+
+            <!-- Matches Section -->
+            <div id="matches" class="section">
+                <h2>Tournament Matches & Schedule</h2>
+                <div id="matchesContent"></div>
+            </div>
+
+            <!-- Leaderboard Section -->
+            <div id="leaderboard" class="section">
+                <h2>🏆 Leaderboard</h2>
+                <div id="leaderboardContent"></div>
+            </div>
+
+            <!-- Finals Section -->
+            <div id="finals" class="section">
+                <h2>🏆 Championship Finals</h2>
+                <div id="finalsContent"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        var players = [];
+        var courts = [];
+        var matches = [];
+        var playerStats = {};
+        var finalsMatches = [];
+        var tentativeMatches = [];
+        var playerPreferences = {};
+
+        function addPlayer() {
+            var input = document.getElementById('playerName');
+            var name = input.value.trim();
+            
+            if (name && !players.includes(name)) {
+                players.push(name);
+                playerStats[name] = { wins: 0, losses: 0, points: 0, gamesPlayed: 0 };
+                playerPreferences[name] = 'standard';
+                input.value = '';
+                updatePlayerList();
+                checkGenerateButton();
+            }
+        }
+
+        function removePlayer(index) {
+            var player = players[index];
+            delete playerStats[player];
+            delete playerPreferences[player];
+            players.splice(index, 1);
+            updatePlayerList();
+            checkGenerateButton();
+        }
+
+        function updatePlayerList() {
+            var list = document.getElementById('playerList');
+            list.innerHTML = '<h3>Players (' + players.length + ')</h3>';
+            players.forEach(function(player, index) {
+                list.innerHTML += '<div class="player-item"><span>' + (index + 1) + '. ' + player + '</span><button class="remove-btn" onclick="removePlayer(' + index + ')">Remove</button></div>';
+            });
+        }
+
+        function addCourt() {
+            var nameInput = document.getElementById('courtName');
+            var durationInput = document.getElementById('courtDuration');
+            var name = nameInput.value.trim();
+            var duration = parseInt(durationInput.value);
+            
+            if (name && duration > 0) {
+                courts.push({ name: name, duration: duration });
+                nameInput.value = '';
+                durationInput.value = '';
+                updateCourtList();
+                checkGenerateButton();
+            }
+        }
+
+        function removeCourt(index) {
+            courts.splice(index, 1);
+            updateCourtList();
+            checkGenerateButton();
+        }
+
+        function updateCourtList() {
+            var list = document.getElementById('courtList');
+            list.innerHTML = '<h3>Courts (' + courts.length + ')</h3>';
+            courts.forEach(function(court, index) {
+                list.innerHTML += '<div class="court-item"><span>' + court.name + ' - ' + court.duration + ' minutes</span><button class="remove-btn" onclick="removeCourt(' + index + ')">Remove</button></div>';
+            });
+        }
+
+        function checkGenerateButton() {
+            var btn = document.getElementById('generateBtn');
+            btn.disabled = players.length < 4 || courts.length < 1;
+        }
+
+        function generateAnalysis() {
+            if (players.length < 4) {
+                alert('Need at least 4 players for doubles!');
+                return;
+            }
+
+            var minCourtDuration = Math.min.apply(Math, courts.map(function(c) { return c.duration; }));
+            var finalsTime = minCourtDuration >= 90 ? 15 : minCourtDuration >= 60 ? 10 : 5;
+            var availableTime = minCourtDuration - finalsTime;
+            
+            var simultaneousMatches = Math.min(courts.length, Math.floor(players.length / 4));
+            var idealMatches = Math.floor(availableTime / 8);
+            var totalMatchesPossible = idealMatches * simultaneousMatches;
+            
+            // Generate tentative matches
+            tentativeMatches = generateRoundRobinMatches(totalMatchesPossible);
+            
+            var totalRounds = Math.ceil(tentativeMatches.length / simultaneousMatches);
+            var gameDuration = Math.min(12, Math.floor(availableTime / totalRounds));
+            
+            // Display analysis
+            displayAnalysis(gameDuration, simultaneousMatches, totalRounds, finalsTime);
+            
+            document.getElementById('analysisTab').classList.remove('disabled');
+            switchTab('analysis');
+        }
+
+        function displayAnalysis(gameDuration, matchesPerRound, totalRounds, finalsTime) {
+            var content = document.getElementById('analysisContent');
+            var minCourtDuration = Math.min.apply(Math, courts.map(function(c) { return c.duration; }));
+            var totalTimeNeeded = (gameDuration * totalRounds) + finalsTime;
+            
+            // Calculate games per player
+            var playerGameCount = {};
+            players.forEach(function(p) { playerGameCount[p] = 0; });
+            
+            tentativeMatches.forEach(function(match) {
+                match.team1.forEach(function(p) { playerGameCount[p]++; });
+                match.team2.forEach(function(p) { playerGameCount[p]++; });
+            });
+            
+            var gameCounts = Object.values(playerGameCount);
+            var minGames = Math.min.apply(Math, gameCounts);
+            var maxGames = Math.max.apply(Math, gameCounts);
+            var totalGames = gameCounts.reduce(function(a, b) { return a + b; }, 0);
+            var avgGames = (totalGames / gameCounts.length).toFixed(1);
+            
+            var theoreticalMaxMatches = (players.length * (players.length - 1)) / 4;
+            
+            var html = '';
+            
+            // Warning if not full round-robin
+            if (tentativeMatches.length < theoreticalMaxMatches) {
+                html += '<div class="error">⚠️ Limited Tournament: With ' + players.length + ' players and ' + minCourtDuration + ' minutes on ' + courts.length + ' court(s), ';
+                html += 'you can only play ' + tentativeMatches.length + ' matches instead of a full ' + Math.floor(theoreticalMaxMatches) + ' match round-robin. ';
+                html += 'Consider booking more time or courts for a complete tournament.</div>';
+            }
+            
+            // Schedule Analysis
+            html += '<div class="suggestion-box"><h3>📊 Tournament Analysis</h3>';
+            html += '<p><strong>Players:</strong> ' + players.length + ' | <strong>Courts:</strong> ' + courts.length + '</p>';
+            html += '<p><strong>Matches Planned:</strong> ' + tentativeMatches.length + ' | <strong>Game Duration:</strong> ' + gameDuration + ' minutes</p>';
+            html += '<p><strong>Total Time Needed:</strong> ' + totalTimeNeeded + ' minutes | <strong>Available:</strong> ' + minCourtDuration + ' minutes</p>';
+            
+            if (totalTimeNeeded > minCourtDuration) {
+                html += '<p style="color: red; font-weight: bold;">⚠️ Schedule exceeds court time by ' + (totalTimeNeeded - minCourtDuration) + ' minutes!</p>';
+            } else {
+                html += '<p style="color: green; font-weight: bold;">✓ Schedule fits with ' + (minCourtDuration - totalTimeNeeded) + ' minutes buffer</p>';
+            }
+            html += '</div>';
+            
+            // Player Preferences Section
+            html += '<div style="margin-top: 20px;"><h3>🎾 Player Game Preferences</h3>';
+            html += '<p>Adjust player participation below. <strong>Balance Rule:</strong> For every player wanting fewer games, another must take extra games.</p>';
+            html += '<div style="background: #fff3cd; padding: 10px; border-radius: 8px; margin-bottom: 15px;">';
+            html += '<strong>Current average: ' + avgGames + ' games per player</strong></div>';
+            
+            html += '<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">';
+            
+            Object.keys(playerGameCount).forEach(function(player) {
+                var count = playerGameCount[player];
+                html += '<div style="background: #f8f9fa; padding: 10px; border-radius: 8px; border: 2px solid #dee2e6;">';
+                html += '<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">';
+                html += '<strong>' + player + '</strong>';
+                html += '<span id="games-' + player + '" style="font-size: 1.1em; color: #007bff;">' + count + ' games</span></div>';
+                html += '<select id="pref-' + player + '" onchange="updatePreference(\'' + player + '\')" style="width: 100%; padding: 5px;">';
+                html += '<option value="standard" selected>Standard (' + count + ' games)</option>';
+                html += '<option value="less">Play Less (' + Math.max(minGames - 1, count - 1) + ' games)</option>';
+                html += '<option value="more">Play More (' + (count + 1) + ' games)</option>';
+                html += '</select></div>';
+            });
+            
+            html += '</div>';
+            
+            html += '<div id="balanceStatus" style="margin-top: 15px; padding: 15px; background: #d4edda; border-radius: 8px;">';
+            html += '<strong>Balance Status:</strong> <span id="balanceText" style="color: green;">✓ Schedule is balanced</span></div>';
+            
+            html += '<button onclick="finalizeSchedule()" id="finalizeBtn" style="margin-top: 20px;">Finalize and Create Schedule</button>';
+            html += '</div>';
+            
+            content.innerHTML = html;
+        }
+
+        function updatePreference(player) {
+            var select = document.getElementById('pref-' + player);
+            playerPreferences[player] = select.value;
+            checkBalance();
+        }
+
+        function checkBalance() {
+            var lessCount = 0;
+            var moreCount = 0;
+            
+            Object.keys(playerPreferences).forEach(function(player) {
+                if (playerPreferences[player] === 'less') lessCount++;
+                if (playerPreferences[player] === 'more') moreCount++;
+            });
+            
+            var balanceStatus = document.getElementById('balanceStatus');
+            var balanceText = document.getElementById('balanceText');
+            var finalizeBtn = document.getElementById('finalizeBtn');
+            
+            if (lessCount === moreCount) {
+                balanceStatus.style.background = '#d4edda';
+                balanceText.style.color = 'green';
+                balanceText.innerHTML = '✓ Schedule is balanced (' + lessCount + ' playing less, ' + moreCount + ' playing more)';
+                finalizeBtn.disabled = false;
+            } else if (lessCount > moreCount) {
+                balanceStatus.style.background = '#f8d7da';
+                balanceText.style.color = 'red';
+                balanceText.innerHTML = '✗ Unbalanced: ' + lessCount + ' want less but only ' + moreCount + ' want more. Need ' + (lessCount - moreCount) + ' more volunteer(s).';
+                finalizeBtn.disabled = true;
+            } else {
+                balanceStatus.style.background = '#f8d7da';
+                balanceText.style.color = 'red';
+                balanceText.innerHTML = '✗ Unbalanced: ' + moreCount + ' want more but only ' + lessCount + ' want less.';
+                finalizeBtn.disabled = true;
+            }
+        }
+
+        function finalizeSchedule() {
+            // Regenerate matches based on preferences
+            matches = generateAdjustedMatches();
+            
+            var minCourtDuration = Math.min.apply(Math, courts.map(function(c) { return c.duration; }));
+            var finalsTime = minCourtDuration >= 90 ? 15 : minCourtDuration >= 60 ? 10 : 5;
+            var simultaneousMatches = Math.min(courts.length, Math.floor(players.length / 4));
+            
+            // Add round numbers to matches
+            var roundNum = 1;
+            for (var i = 0; i < matches.length; i++) {
+                if (i > 0 && i % simultaneousMatches === 0) {
+                    roundNum++;
+                }
+                matches[i].round = roundNum;
+            }
+            
+            displayMatches();
+            
+            document.getElementById('matchesTab').classList.remove('disabled');
+            switchTab('matches');
+        }
+
+        function generateAdjustedMatches() {
+            var adjustedMatches = [];
+            var partnerships = {};
+            var playerMatchCount = {};
+            
+            players.forEach(function(p) {
+                playerMatchCount[p] = 0;
+            });
+            
+            var baseGames = Math.floor(tentativeMatches.length * 4 / players.length);
+            var targetGames = {};
+            
+            players.forEach(function(player) {
+                if (playerPreferences[player] === 'less') {
+                    targetGames[player] = baseGames - 1;
+                } else if (playerPreferences[player] === 'more') {
+                    targetGames[player] = baseGames + 1;
+                } else {
+                    targetGames[player] = baseGames;
+                }
+            });
+            
+            var maxMatches = tentativeMatches.length;
+            var attempts = 0;
+            
+            while (adjustedMatches.length < maxMatches && attempts < 1000) {
+                attempts++;
+                
+                // Get eligible players based on their target games
+                var eligiblePlayers = players.filter(function(p) {
+                    return playerMatchCount[p] < targetGames[p];
+                });
+                
+                if (eligiblePlayers.length < 4) break;
+                
+                // Sort by how far they are from their target
+                eligiblePlayers.sort(function(a, b) {
+                    var aDiff = targetGames[a] - playerMatchCount[a];
+                    var bDiff = targetGames[b] - playerMatchCount[b];
+                    return bDiff - aDiff;
+                });
+                
+                var matchFound = false;
+                
+                for (var i = 0; i < Math.min(8, eligiblePlayers.length - 3) && !matchFound; i++) {
+                    for (var j = i + 1; j < Math.min(8, eligiblePlayers.length - 2) && !matchFound; j++) {
+                        for (var k = j + 1; k < Math.min(8, eligiblePlayers.length - 1) && !matchFound; k++) {
+                            for (var l = k + 1; l < Math.min(8, eligiblePlayers.length) && !matchFound; l++) {
+                                var p1 = eligiblePlayers[i];
+                                var p2 = eligiblePlayers[j];
+                                var p3 = eligiblePlayers[k];
+                                var p4 = eligiblePlayers[l];
+                                
+                                var combinations = [
+                                    [[p1, p2], [p3, p4]],
+                                    [[p1, p3], [p2, p4]],
+                                    [[p1, p4], [p2, p3]]
+                                ];
+                                
+                                for (var c = 0; c < combinations.length && !matchFound; c++) {
+                                    var team1 = combinations[c][0];
+                                    var team2 = combinations[c][1];
+                                    var team1Key = team1.slice().sort().join('-');
+                                    var team2Key = team2.slice().sort().join('-');
+                                    
+                                    if (!partnerships[team1Key] && !partnerships[team2Key]) {
+                                        adjustedMatches.push({
+                                            id: adjustedMatches.length,
+                                            team1: team1,
+                                            team2: team2,
+                                            court: courts[adjustedMatches.length % courts.length].name,
+                                            score1: 0,
+                                            score2: 0,
+                                            completed: false
+                                        });
+                                        
+                                        partnerships[team1Key] = true;
+                                        partnerships[team2Key] = true;
+                                        
+                                        team1.forEach(function(p) { playerMatchCount[p]++; });
+                                        team2.forEach(function(p) { playerMatchCount[p]++; });
+                                        
+                                        matchFound = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if (!matchFound) break;
+            }
+            
+            return adjustedMatches;
+        }
+
+        function addPlayer() {
+            var input = document.getElementById('playerName');
+            var name = input.value.trim();
+            
+            if (name && !players.includes(name)) {
+                players.push(name);
+                playerStats[name] = { wins: 0, losses: 0, points: 0, gamesPlayed: 0 };
+                input.value = '';
+                updatePlayerList();
+                checkGenerateButton();
+            }
+        }
+
+        function removePlayer(index) {
+            var player = players[index];
+            delete playerStats[player];
+            players.splice(index, 1);
+            updatePlayerList();
+            checkGenerateButton();
+        }
+
+        function updatePlayerList() {
+            var list = document.getElementById('playerList');
+            list.innerHTML = '<h3>Players (' + players.length + ')</h3>';
+            players.forEach(function(player, index) {
+                list.innerHTML += '<div class="player-item"><span>' + (index + 1) + '. ' + player + '</span><button class="remove-btn" onclick="removePlayer(' + index + ')">Remove</button></div>';
+            });
+        }
+
+        function addCourt() {
+            var nameInput = document.getElementById('courtName');
+            var durationInput = document.getElementById('courtDuration');
+            var name = nameInput.value.trim();
+            var duration = parseInt(durationInput.value);
+            
+            if (name && duration > 0) {
+                courts.push({ name: name, duration: duration });
+                nameInput.value = '';
+                durationInput.value = '';
+                updateCourtList();
+                checkGenerateButton();
+            }
+        }
+
+        function removeCourt(index) {
+            courts.splice(index, 1);
+            updateCourtList();
+            checkGenerateButton();
+        }
+
+        function updateCourtList() {
+            var list = document.getElementById('courtList');
+            list.innerHTML = '<h3>Courts (' + courts.length + ')</h3>';
+            courts.forEach(function(court, index) {
+                list.innerHTML += '<div class="court-item"><span>' + court.name + ' - ' + court.duration + ' minutes</span><button class="remove-btn" onclick="removeCourt(' + index + ')">Remove</button></div>';
+            });
+        }
+
+        function checkGenerateButton() {
+            var btn = document.getElementById('generateBtn');
+            btn.disabled = players.length < 4 || courts.length < 1;
+        }
+
+        function generateSchedule() {
+            if (players.length < 4) {
+                alert('Need at least 4 players for doubles!');
+                return;
+            }
+
+            var minCourtDuration = Math.min.apply(Math, courts.map(function(c) { return c.duration; }));
+            var finalsTime = minCourtDuration >= 90 ? 15 : minCourtDuration >= 60 ? 10 : 5;
+            var availableTime = minCourtDuration - finalsTime;
+            
+            var simultaneousMatches = Math.min(courts.length, Math.floor(players.length / 4));
+            var idealMatches = Math.floor(availableTime / 8);
+            var totalMatchesPossible = idealMatches * simultaneousMatches;
+            
+            matches = generateRoundRobinMatches(totalMatchesPossible);
+            
+            var totalRounds = Math.ceil(matches.length / simultaneousMatches);
+            var gameDuration = Math.min(12, Math.floor(availableTime / totalRounds));
+            
+            displaySchedule(gameDuration, simultaneousMatches, totalRounds, finalsTime);
+            
+            document.getElementById('scheduleTab').classList.remove('disabled');
+            document.getElementById('matchesTab').classList.remove('disabled');
+            switchTab('schedule');
+        }
+
+        function generateRoundRobinMatches(maxMatches) {
+            var matchList = [];
+            var partnerships = {};
+            var playerMatchCount = {};
+            
+            players.forEach(function(p) {
+                playerMatchCount[p] = 0;
+            });
+
+            var attempts = 0;
+            while (matchList.length < maxMatches && attempts < 1000) {
+                attempts++;
+                
+                var sortedPlayers = players.slice().sort(function(a, b) {
+                    return playerMatchCount[a] - playerMatchCount[b];
+                });
+                
+                var matchFound = false;
+                
+                for (var i = 0; i < Math.min(8, sortedPlayers.length - 3) && !matchFound; i++) {
+                    for (var j = i + 1; j < Math.min(8, sortedPlayers.length - 2) && !matchFound; j++) {
+                        for (var k = j + 1; k < Math.min(8, sortedPlayers.length - 1) && !matchFound; k++) {
+                            for (var l = k + 1; l < Math.min(8, sortedPlayers.length) && !matchFound; l++) {
+                                var p1 = sortedPlayers[i];
+                                var p2 = sortedPlayers[j];
+                                var p3 = sortedPlayers[k];
+                                var p4 = sortedPlayers[l];
+                                
+                                var combinations = [
+                                    [[p1, p2], [p3, p4]],
+                                    [[p1, p3], [p2, p4]],
+                                    [[p1, p4], [p2, p3]]
+                                ];
+                                
+                                for (var c = 0; c < combinations.length && !matchFound; c++) {
+                                    var team1 = combinations[c][0];
+                                    var team2 = combinations[c][1];
+                                    var team1Key = team1.slice().sort().join('-');
+                                    var team2Key = team2.slice().sort().join('-');
+                                    
+                                    if (!partnerships[team1Key] && !partnerships[team2Key]) {
+                                        matchList.push({
+                                            id: matchList.length,
+                                            team1: team1,
+                                            team2: team2,
+                                            court: courts[matchList.length % courts.length].name,
+                                            score1: 0,
+                                            score2: 0,
+                                            completed: false
+                                        });
+                                        
+                                        partnerships[team1Key] = true;
+                                        partnerships[team2Key] = true;
+                                        
+                                        team1.forEach(function(p) { playerMatchCount[p]++; });
+                                        team2.forEach(function(p) { playerMatchCount[p]++; });
+                                        
+                                        matchFound = true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if (!matchFound) break;
+            }
+
+            return matchList;
+        }
+
+        function displaySchedule(gameDuration, matchesPerRound, totalRounds, finalsTime) {
+            var content = document.getElementById('scheduleContent');
+            var minCourtDuration = Math.min.apply(Math, courts.map(function(c) { return c.duration; }));
+            var totalTimeNeeded = (gameDuration * totalRounds) + finalsTime;
+            
+            var playerGameCount = {};
+            players.forEach(function(p) { playerGameCount[p] = 0; });
+            
+            matches.forEach(function(match) {
+                match.team1.forEach(function(p) { playerGameCount[p]++; });
+                match.team2.forEach(function(p) { playerGameCount[p]++; });
+            });
+            
+            var html = '<div class="suggestion-box"><h3>Schedule Analysis</h3>';
+            html += '<p><strong>Matches:</strong> ' + matches.length + ' | <strong>Game Duration:</strong> ' + gameDuration + ' minutes</p>';
+            html += '<p><strong>Total Time Needed:</strong> ' + totalTimeNeeded + ' minutes | <strong>Available:</strong> ' + minCourtDuration + ' minutes</p>';
+            
+            if (totalTimeNeeded > minCourtDuration) {
+                html += '<p style="color: red;">⚠️ Schedule exceeds court time!</p>';
+            } else {
+                html += '<p style="color: green;">✓ Schedule fits within court time</p>';
+            }
+            html += '</div>';
+            
+            var rounds = [];
+            for (var i = 0; i < matches.length; i += matchesPerRound) {
+                rounds.push(matches.slice(i, i + matchesPerRound));
+            }
+            
+            rounds.forEach(function(round, index) {
+                html += '<h3>Round ' + (index + 1) + '</h3>';
+                round.forEach(function(match) {
+                    html += '<div class="match-card"><div class="match-header">';
+                    html += '<span class="court-badge">' + match.court + '</span>';
+                    html += '<span>' + gameDuration + ' min</span></div>';
+                    html += '<div class="teams"><div class="team"><strong>Team A</strong><br>' + match.team1.join(' & ') + '</div>';
+                    html += '<div class="vs">VS</div>';
+                    html += '<div class="team"><strong>Team B</strong><br>' + match.team2.join(' & ') + '</div></div></div>';
+                });
+            });
+            
+            content.innerHTML = html;
+            displayMatches();
+        }
+
+        function displayMatches() {
+            var content = document.getElementById('matchesContent');
+            var html = '';
+            
+            var simultaneousMatches = Math.min(courts.length, Math.floor(players.length / 4));
+            var currentRound = 0;
+            
+            matches.forEach(function(match, index) {
+                // Check if we're starting a new round
+                if (index % simultaneousMatches === 0) {
+                    currentRound++;
+                    
+                    // Get players sitting out this round
+                    var roundMatches = matches.slice(index, index + simultaneousMatches);
+                    var playingPlayers = [];
+                    roundMatches.forEach(function(m) {
+                        playingPlayers = playingPlayers.concat(m.team1).concat(m.team2);
+                    });
+                    var sittingOut = players.filter(function(p) {
+                        return !playingPlayers.includes(p);
+                    });
+                    
+                    html += '<h3 style="margin-top: 30px; padding: 10px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; border-radius: 10px;">';
+                    html += 'Round ' + currentRound;
+                    if (sittingOut.length > 0) {
+                        html += ' <span style="float: right; font-size: 0.9em;">Sitting Out: ' + sittingOut.join(', ') + '</span>';
+                    }
+                    html += '</h3>';
+                }
+                
+                var disabled = match.completed ? 'disabled' : '';
+                html += '<div class="match-card"><div class="match-header">';
+                html += '<span class="court-badge">' + match.court + '</span>';
+                html += '<span>Match ' + (index + 1) + '</span></div>';
+                html += '<div class="teams"><div class="team"><strong>Team A</strong><br>' + match.team1.join(' & ') + '</div>';
+                html += '<div class="vs">VS</div>';
+                html += '<div class="team"><strong>Team B</strong><br>' + match.team2.join(' & ') + '</div></div>';
+                html += '<div class="score-input">';
+                html += '<input type="number" id="score1-' + index + '" placeholder="Team A" min="0" max="21" ' + disabled + '>';
+                html += '<span style="margin: 0 10px;">-</span>';
+                html += '<input type="number" id="score2-' + index + '" placeholder="Team B" min="0" max="21" ' + disabled + '>';
+                html += '<button onclick="submitScore(' + index + ')" ' + disabled + '>Submit</button></div>';
+                if (match.completed) {
+                    html += '<div class="success">Score Submitted! (Team A: ' + match.score1 + ' - Team B: ' + match.score2 + ')</div>';
+                }
+                html += '</div>';
+            });
+
+            content.innerHTML = html;
+        }
+
+        function submitScore(matchIndex) {
+            var score1 = parseInt(document.getElementById('score1-' + matchIndex).value);
+            var score2 = parseInt(document.getElementById('score2-' + matchIndex).value);
+
+            if (isNaN(score1) || isNaN(score2) || score1 < 0 || score2 < 0) {
+                alert('Please enter valid scores!');
+                return;
+            }
+
+            var match = matches[matchIndex];
+            match.score1 = score1;
+            match.score2 = score2;
+            match.completed = true;
+
+            var winners = score1 > score2 ? match.team1 : match.team2;
+            var losers = score1 > score2 ? match.team2 : match.team1;
+
+            winners.forEach(function(player) {
+                playerStats[player].wins++;
+                playerStats[player].points += 3;
+                playerStats[player].gamesPlayed++;
+            });
+
+            losers.forEach(function(player) {
+                playerStats[player].losses++;
+                playerStats[player].points += 1;
+                playerStats[player].gamesPlayed++;
+            });
+
+            displayMatches();
+            updateLeaderboard();
+
+            var allComplete = matches.every(function(m) { return m.completed; });
+            if (allComplete) {
+                document.getElementById('finalsTab').classList.remove('disabled');
+                generateFinals();
+            }
+        }
+
+        function updateLeaderboard() {
+            document.getElementById('leaderboardTab').classList.remove('disabled');
+            
+            var content = document.getElementById('leaderboardContent');
+            var sortedPlayers = Object.keys(playerStats).map(function(name) {
+                var stats = playerStats[name];
+                var avgPoints = stats.gamesPlayed > 0 ? (stats.points / stats.gamesPlayed).toFixed(2) : 0;
+                return {
+                    name: name,
+                    avgPoints: parseFloat(avgPoints),
+                    points: stats.points,
+                    wins: stats.wins,
+                    losses: stats.losses,
+                    gamesPlayed: stats.gamesPlayed
+                };
+            }).sort(function(a, b) { return b.avgPoints - a.avgPoints; });
+
+            var html = '<div class="leaderboard">';
+            sortedPlayers.forEach(function(player, index) {
+                var trophy = index === 0 ? '🏆' : index === 1 ? '🥈' : index === 2 ? '🥉' : '';
+                html += '<div class="leaderboard-item">';
+                html += '<div style="display: flex; align-items: center;">';
+                html += '<span class="rank">#' + (index + 1) + '</span>';
+                html += '<span class="trophy">' + trophy + '</span>';
+                html += '<strong style="margin-left: 10px;">' + player.name + '</strong></div>';
+                html += '<div><span>Avg: ' + player.avgPoints + ' pts</span>';
+                html += '<span style="margin-left: 10px;">W: ' + player.wins + ' L: ' + player.losses + '</span></div></div>';
+            });
+            html += '</div>';
+
+            content.innerHTML = html;
+        }
+
+        function generateFinals() {
+            var sortedPlayers = Object.keys(playerStats).map(function(name) {
+                var stats = playerStats[name];
+                var avgPoints = stats.gamesPlayed > 0 ? stats.points / stats.gamesPlayed : 0;
+                return { name: name, avgPoints: avgPoints };
+            }).sort(function(a, b) { return b.avgPoints - a.avgPoints; })
+              .slice(0, 4)
+              .map(function(p) { return p.name; });
+
+            if (sortedPlayers.length < 4) {
+                document.getElementById('finalsContent').innerHTML = '<div class="error">Not enough players for finals!</div>';
+                return;
+            }
+
+            finalsMatches = [{
+                id: 0,
+                team1: [sortedPlayers[0], sortedPlayers[3]],
+                team2: [sortedPlayers[1], sortedPlayers[2]],
+                score1: 0,
+                score2: 0,
+                completed: false
+            }];
+
+            displayFinals();
+        }
+
+        function displayFinals() {
+            var content = document.getElementById('finalsContent');
+            var match = finalsMatches[0];
+
+            var html = '<div class="finals-section">';
+            html += '<h2 style="color: white;">🏆 Championship Match 🏆</h2>';
+            html += '<div class="finals-match"><div class="teams" style="color: white;">';
+            html += '<div class="team" style="background: rgba(255,255,255,0.2);">';
+            html += '<strong>Team Champions</strong><br>' + match.team1[0] + ' (1st)<br>&<br>' + match.team1[1] + ' (4th)</div>';
+            html += '<div class="vs" style="color: white;">VS</div>';
+            html += '<div class="team" style="background: rgba(255,255,255,0.2);">';
+            html += '<strong>Team Challengers</strong><br>' + match.team2[0] + ' (2nd)<br>&<br>' + match.team2[1] + ' (3rd)</div></div>';
+            html += '<div class="score-input" style="margin-top: 20px;">';
+            html += '<input type="number" id="finals-score1" placeholder="Champions" min="0" max="21">';
+            html += '<span style="margin: 0 10px; color: white;">-</span>';
+            html += '<input type="number" id="finals-score2" placeholder="Challengers" min="0" max="21">';
+            html += '<button onclick="submitFinalsScore()">Submit Final Score</button></div></div>';
+            html += '<div id="finalsResult"></div></div>';
+
+            content.innerHTML = html;
+        }
+
+        function submitFinalsScore() {
+            var score1 = parseInt(document.getElementById('finals-score1').value);
+            var score2 = parseInt(document.getElementById('finals-score2').value);
+
+            if (isNaN(score1) || isNaN(score2) || score1 < 0 || score2 < 0) {
+                alert('Please enter valid scores!');
+                return;
+            }
+
+            var match = finalsMatches[0];
+            match.score1 = score1;
+            match.score2 = score2;
+            match.completed = true;
+
+            var winners = score1 > score2 ? match.team1 : match.team2;
+            var result = document.getElementById('finalsResult');
+            
+            result.innerHTML = '<div style="background: gold; color: #2c3e50; padding: 20px; border-radius: 10px; margin-top: 20px;">' +
+                             '<h1>🏆 CHAMPIONS 🏆</h1><h2>' + winners.join(' & ') + '</h2>' +
+                             '<p>Final Score: ' + score1 + ' - ' + score2 + '</p></div>';
+        }
+
+        function switchTab(tabName) {
+            var tabButton = document.getElementById(tabName + 'Tab');
+            
+            if (!tabButton) {
+                tabButton = document.querySelector('.tab.active');
+            }
+            
+            if (tabButton && tabButton.classList.contains('disabled') && tabName !== 'setup') {
+                return;
+            }
+
+            var tabs = document.querySelectorAll('.tab');
+            var sections = document.querySelectorAll('.section');
+            
+            tabs.forEach(function(tab) { tab.classList.remove('active'); });
+            sections.forEach(function(section) { section.classList.remove('active'); });
+
+            var activeTab = Array.from(tabs).find(function(tab) {
+                return tab.textContent.toLowerCase().includes(tabName.toLowerCase());
+            });
+            
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+            
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        document.getElementById('playerName').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addPlayer();
+            }
+        });
+    </script>
+</body>
+</html>
